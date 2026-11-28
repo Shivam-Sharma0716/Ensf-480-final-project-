@@ -20,7 +20,7 @@ public class SearchResultsView extends JFrame {
         this.controller = controller;
         this.bookingController = bookingController;
         String[] cols = {
-            "Flight #", "Airline", "Origin", "Destination",
+            "ID", "Flight #", "Airline", "Origin", "Destination",
             "Departure", "Arrival", "Duration", "Price", "Seats"
         };
         model = new DefaultTableModel(cols, 0) {
