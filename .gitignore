@@ -1,0 +1,14 @@
+# Compiled Java files
+*.class
+
+# Build output
+out/
+
+# Local SQLite databases and temporary database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# macOS metadata
+.DS_Store

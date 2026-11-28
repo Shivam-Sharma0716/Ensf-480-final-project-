@@ -1,3 +1,4 @@
+// Member 1/2
 package flightres;
 
 import javax.swing.*;
@@ -13,62 +14,74 @@ public class SearchResultsView extends JFrame {
     private final DefaultTableModel model;
 
     public SearchResultsView(List<Flight> flights, SearchController controller,
-                             BookingController bookingController) {
+        BookingController bookingController) {
         super("Search Results");
         this.flights = flights;
         this.controller = controller;
         this.bookingController = bookingController;
-
-        String[] cols = {"ID", "Flight #", "Airline", "Origin", "Destination",
-                         "Departure", "Arrival", "Duration", "Price", "Seats"};
+        String[] cols = {
+            "ID", "Flight #", "Airline", "Origin", "Destination",
+            "Departure", "Arrival", "Duration", "Price", "Seats"
+        };
         model = new DefaultTableModel(cols, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return false; }
+            @Override public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
         };
         table = new JTable(model);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(820, 420);
         setLocationRelativeTo(null);
-    }
-
+        }
     public void displayResults(List<Flight> flights) {
         model.setRowCount(0);
-        if (flights == null || flights.isEmpty()) { showNoResultsMessage(); return; }
-        for (Flight f : flights) renderFlightRow(f);
-
+        if (flights == null || flights.isEmpty()) {
+            showNoResultsMessage();
+            return;
+        }
+        for (Flight flight : flights) {
+            renderFlightRow(flight);
+        }
         JPanel root = new JPanel(new BorderLayout(10, 10));
         root.add(new JScrollPane(table), BorderLayout.CENTER);
-
         JButton backBtn = new JButton("Back to Search");
-        backBtn.addActionListener(e -> dispose());
+        backBtn.addActionListener(event -> dispose());
         JButton detailsBtn = new JButton("View Details");
-        detailsBtn.addActionListener(e -> handleFlightSelection());
-
+        detailsBtn.addActionListener(event -> handleFlightSelection());
         JPanel buttons = new JPanel();
         buttons.add(detailsBtn);
         buttons.add(backBtn);
         root.add(buttons, BorderLayout.SOUTH);
-
         setContentPane(root);
         setVisible(true);
     }
 
-    private void renderFlightRow(Flight f) {
-        long mins = f.getDuration().toMinutes();
-        String dur = String.format("%dh %02dm", mins / 60, mins % 60);
-        model.addRow(new Object[]{
-            f.getFlightId(), f.getFlightNumber(), f.getAirline(), f.getOrigin(), f.getDestination(),
-            f.getDepartureTime().toString().replace('T', ' '),
-            f.getArrivalTime().toString().replace('T', ' '),
-            dur, String.format("%.2f", f.getPrice()), f.getAvailableSeats()
+    private void renderFlightRow(Flight flight) {
+        long minutes = flight.getDuration().toMinutes();
+        String duration = String.format("%dh %02dm", minutes / 60, minutes % 60);
+        model.addRow(new Object[] {
+            flight.getFlightId(),
+            flight.getFlightNumber(),
+            flight.getAirline(),
+            flight.getOrigin(),
+            flight.getDestination(),
+            flight.getDepartureTime().toString().replace('T', ' '),
+            flight.getArrivalTime().toString().replace('T', ' '),
+            duration,
+            String.format("%.2f", flight.getPrice()),
+            flight.getAvailableSeats()
         });
     }
 
     private void handleFlightSelection() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Please select a flight first."); return; }
-        Flight f = flights.get(row);
-        Flight full = controller.getFlightDetails(f.getFlightId());
-        new FlightDetailsView(full != null ? full : f, bookingController).displayFlightDetails();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a flight first.");
+            return;
+        }
+        Flight flight = flights.get(row);
+        Flight fullFlight = controller.getFlightDetails(flight.getFlightId());
+        new FlightDetailsView(fullFlight != null ? fullFlight : flight, bookingController).displayFlightDetails();
     }
 
     public void showNoResultsMessage() {
@@ -77,9 +90,10 @@ public class SearchResultsView extends JFrame {
         msg.setFont(msg.getFont().deriveFont(Font.BOLD, 14f));
         root.add(msg, BorderLayout.CENTER);
         JButton backBtn = new JButton("Back to Search");
-        backBtn.addActionListener(e -> dispose());
-        JPanel b = new JPanel(); b.add(backBtn);
-        root.add(b, BorderLayout.SOUTH);
+        backBtn.addActionListener(event -> dispose());
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.add(backBtn);
+        root.add(buttonPanel, BorderLayout.SOUTH);
         setContentPane(root);
         setVisible(true);
     }
