@@ -12,3 +12,6 @@ out/
 
 # macOS metadata
 .DS_Store
+# Build and submission outputs (regenerate with: sh build.sh)
+build/
+submission/
