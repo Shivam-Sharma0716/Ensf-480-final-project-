@@ -60,10 +60,16 @@ public class SearchResultsView extends JFrame {
         long minutes = flight.getDuration().toMinutes();
         String duration = String.format("%dh %02dm", minutes / 60, minutes % 60);
         model.addRow(new Object[] {
-            flight.getFlightNumber(), flight.getAirline(), flight.getOrigin(), flight.getDestination(),
+            flight.getFlightId(),
+            flight.getFlightNumber(),
+            flight.getAirline(),
+            flight.getOrigin(),
+            flight.getDestination(),
             flight.getDepartureTime().toString().replace('T', ' '),
             flight.getArrivalTime().toString().replace('T', ' '),
-            duration, String.format("%.2f", flight.getPrice()), flight.getAvailableSeats()
+            duration,
+            String.format("%.2f", flight.getPrice()),
+            flight.getAvailableSeats()
         });
     }
 
