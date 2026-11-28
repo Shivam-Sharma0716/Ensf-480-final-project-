@@ -11,7 +11,7 @@ public class LoginController {
         if (username == null || password == null || role == null) return null;
         User u = userDAO.findByUsernameAndRole(username.trim(), role);
         if (u == null) return null;
-        return u.getPasswordHash().equals(password) ? u : null;
+        return u.verifyPassword(password) ? u : null;
     }
 
     public String dashboardFor(User u) {
