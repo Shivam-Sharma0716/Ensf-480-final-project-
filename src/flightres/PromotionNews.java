@@ -1,4 +1,7 @@
 package flightres;
+
 import java.time.YearMonth;
+
 /** read is recipient-specific when loaded from an inbox; new monthly news defaults to unread. */
-public record PromotionNews(int promotionId, YearMonth month, String title, String message, boolean read) {}
+public record PromotionNews(int promotionId, YearMonth month, String title, String message, boolean read) {
+}

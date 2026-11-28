@@ -5,8 +5,11 @@ import java.awt.*;
 
 public class LoginView extends JFrame {
     private final JComboBox<String> roleComboBox;
+
     private final JTextField usernameField = new JTextField(15);
+
     private final JPasswordField passwordField = new JPasswordField(15);
+
     private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
     private final LoginController controller;
 
@@ -17,42 +20,46 @@ public class LoginView extends JFrame {
         setSize(420, 260);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
-
         JLabel title = new JLabel("Flight Reservation System", SwingConstants.CENTER);
         title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
         title.setBorder(BorderFactory.createEmptyBorder(15, 0, 5, 0));
         add(title, BorderLayout.NORTH);
-
         JPanel form = new JPanel(new GridBagLayout());
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(5, 8, 5, 8);
-        g.fill = GridBagConstraints.HORIZONTAL;
-
-        g.gridx = 0; g.gridy = 0; form.add(new JLabel("Role:"), g);
-        roleComboBox = new JComboBox<>(new String[]{"CUSTOMER", "AGENT", "ADMIN"});
-        g.gridx = 1; form.add(roleComboBox, g);
-
-        g.gridx = 0; g.gridy = 1; form.add(new JLabel("Username:"), g);
-        g.gridx = 1; form.add(usernameField, g);
-
-        g.gridx = 0; g.gridy = 2; form.add(new JLabel("Password:"), g);
-        g.gridx = 1; form.add(passwordField, g);
-
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.insets = new Insets(5, 8, 5, 8);
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        form.add(new JLabel("Role:"), constraints);
+        roleComboBox = new JComboBox<>(new String[] {
+            "CUSTOMER", "AGENT", "ADMIN"
+        });
+        constraints.gridx = 1;
+        form.add(roleComboBox, constraints);
+        constraints.gridx = 0;
+        constraints.gridy = 1;
+        form.add(new JLabel("Username:"), constraints);
+        constraints.gridx = 1;
+        form.add(usernameField, constraints);
+        constraints.gridx = 0;
+        constraints.gridy = 2;
+        form.add(new JLabel("Password:"), constraints);
+        constraints.gridx = 1;
+        form.add(passwordField, constraints);
         JButton loginButton = new JButton("Log In");
-        JButton exitButton  = new JButton("Exit");
-        loginButton.addActionListener(e -> submitCredentials());
-        exitButton.addActionListener(e -> System.exit(0));
-
+        JButton exitButton = new JButton("Exit");
+        loginButton.addActionListener(event -> submitCredentials());
+        exitButton.addActionListener(event -> System.exit(0));
         JPanel buttons = new JPanel();
         buttons.add(loginButton);
         buttons.add(exitButton);
-
-        g.gridx = 0; g.gridy = 3; g.gridwidth = 2;
-        form.add(buttons, g);
-
+        constraints.gridx = 0;
+        constraints.gridy = 3;
+        constraints.gridwidth = 2;
+        form.add(buttons, constraints);
         errorLabel.setForeground(Color.RED);
-        g.gridy = 4; form.add(errorLabel, g);
-
+        constraints.gridy = 4;
+        form.add(errorLabel, constraints);
         add(form, BorderLayout.CENTER);
         getRootPane().setDefaultButton(loginButton);
     }
@@ -66,96 +73,75 @@ public class LoginView extends JFrame {
         String role = (String) roleComboBox.getSelectedItem();
         String username = usernameField.getText();
         String password = new String(passwordField.getPassword());
-
         if (username == null || username.isBlank()
-                || password.isBlank()) {
-
+            || password.isBlank()) {
             displayLoginError(
-                    "Please enter both username and password."
-            );
+                "Please enter both username and password.");
             return;
-        }
-
+            }
         User authenticated;
-
         try {
             authenticated = controller.authenticate(
-                    username,
-                    password,
-                    role
-            );
-        } catch (RuntimeException ex) {
-            displayLoginError("Login failed: " + ex.getMessage());
+                username,
+                password,
+                role);
+        } catch (RuntimeException exception) {
+            displayLoginError("Login failed: " + exception.getMessage());
             return;
         } finally {
             passwordField.setText("");
         }
-
         if (authenticated == null) {
             displayLoginError(
-                    "Invalid credentials for role " + role + "."
-            );
+                "Invalid credentials for role " + role + ".");
             return;
         }
-
         String dashboard = controller.dashboardFor(authenticated);
-
         if ("ADMIN".equals(dashboard)) {
             AdminDashboardView adminView =
-                    new AdminDashboardView(
-                            AppContext.adminController(authenticated)
-                    );
-
+            new AdminDashboardView(
+                AppContext.adminController(authenticated));
             // Closing the admin window returns to login.
             adminView.addWindowListener(
-                    new java.awt.event.WindowAdapter() {
-                        @Override
-                        public void windowClosed(
-                                java.awt.event.WindowEvent event) {
-
-                            new LoginView(controller)
-                                    .displayRoleSelection();
-                        }
+                new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosed(
+                    java.awt.event.WindowEvent event) {
+                    new LoginView(controller)
+                    .displayRoleSelection();
                     }
-            );
-
+                });
             dispose();
             adminView.displayDashboard();
-
         } else if ("MAIN".equals(dashboard)) {
             dispose();
-
             new MainDashboardView(authenticated, controller)
-                    .displayDashboard(authenticated.getRole());
-
+            .displayDashboard(authenticated.getRole());
             if ("CUSTOMER".equals(authenticated.getRole())) {
                 try {
                     boolean delivered =
-                            AppContext.promotionService()
-                                    .deliverMonthlyNews(
-                                            authenticated,
-                                            java.time.LocalDate.now()
-                                    );
-
+                    AppContext.promotionService()
+                    .deliverMonthlyNews(
+                        authenticated,
+                        java.time.LocalDate.now());
                     if (delivered) {
                         JOptionPane.showMessageDialog(
-                                null,
-                                "You have new monthly promotion news!"
-                        );
-                    }
-                } catch (RuntimeException ex) {
-                    JOptionPane.showMessageDialog(
                             null,
-                            "Could not load promotion news: "
-                                    + ex.getMessage()
-                    );
+                            "You have new monthly promotion news!");
+                    }
+                } catch (RuntimeException exception) {
+                    JOptionPane.showMessageDialog(
+                        null,
+                        "Could not load promotion news: "
+                        + exception.getMessage());
                 }
             }
-
         } else {
             displayLoginError("Unknown role.");
         }
     }
 
-    public void displayLoginError(String message) { errorLabel.setText(message); }
+    public void displayLoginError(String message) {
+        errorLabel.setText(message);
+    }
 }

@@ -7,12 +7,10 @@ import java.sql.Connection;
 public final class AppContext {
     private static DatabaseManager database;
     private static Connection conn;
-
     private static FlightDAO flightDAO;
     private static UserDAO userDAO;
     private static RouteDAO routeDAO;
     private static AircraftDAO aircraftDAO;
-
     private static BookingController bookingController;
     private static PromotionService promotionService;
 
@@ -20,43 +18,32 @@ public final class AppContext {
         if (conn != null) {
             return;
         }
-
         DatabaseManager opened =
-                new DatabaseManager("database/flight_res.db");
-
+        new DatabaseManager("database/flight_res.db");
         try {
             opened.initialize(Path.of("database/schema.sql"));
-
             Connection connection = opened.connection();
-
             flightDAO = new FlightDAO(connection);
             userDAO = new UserDAO(connection);
             routeDAO = new RouteDAO(connection);
             aircraftDAO = new AircraftDAO(connection);
-
             promotionService = new PromotionService(
-                    userDAO,
-                    new PromotionDAO(connection)
-            );
-
+                userDAO,
+                new PromotionDAO(connection));
             // Keep Member 2's constructor if it differs.
             bookingController = new BookingController();
-
             database = opened;
             conn = connection;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException exception) {
             try {
                 opened.close();
             } catch (RuntimeException closeError) {
-                e.addSuppressed(closeError);
+                exception.addSuppressed(closeError);
             }
-            throw e;
+            throw exception;
         }
-
         Runtime.getRuntime().addShutdownHook(
-                new Thread(database::close)
-        );
-
+            new Thread(database::close));
         // Development accounts for testing.
         // Remove this call from the final application.
         createDemoAccounts();
@@ -65,39 +52,32 @@ public final class AppContext {
     private static void createDemoAccounts() {
         if (userDAO.findByUsernameAndRole("admin", "ADMIN") == null) {
             userDAO.insert(User.createAdmin(
-                    "Demo", "Admin",
-                    "admin@example.com", "",
-                    "admin", "demo1234", ""
-            ));
+                "Demo", "Admin",
+                "admin@example.com", "",
+                "admin", "demo1234", ""));
         }
-
         if (userDAO.findByUsernameAndRole("agent", "AGENT") == null) {
             userDAO.insert(User.createAgent(
-                    "Demo", "Agent",
-                    "agent@example.com", "",
-                    "agent", "demo1234", ""
-            ));
+                "Demo", "Agent",
+                "agent@example.com", "",
+                "agent", "demo1234", ""));
         }
-
         if (userDAO.findByUsernameAndRole(
-                "customer", "CUSTOMER") == null) {
-
+            "customer", "CUSTOMER") == null) {
             userDAO.insert(User.createCustomer(
-                    "Demo", "Customer",
-                    "customer@example.com", "",
-                    "customer", "demo1234", ""
-            ));
-        }
+                "Demo", "Customer",
+                "customer@example.com", "",
+                "customer", "demo1234", ""));
+            }
     }
 
     public static AdminController adminController(User actor) {
         return new AdminController(
-                actor,
-                flightDAO,
-                userDAO,
-                routeDAO,
-                aircraftDAO
-        );
+            actor,
+            flightDAO,
+            userDAO,
+            routeDAO,
+            aircraftDAO);
     }
 
     public static FlightDAO flightDAO() {
@@ -122,12 +102,9 @@ public final class AppContext {
 
     public static void main(String[] args) {
         init();
-
         LoginController controller =
-                new LoginController(userDAO);
-
+        new LoginController(userDAO);
         SwingUtilities.invokeLater(() ->
-                new LoginView(controller).displayRoleSelection()
-        );
+            new LoginView(controller).displayRoleSelection());
     }
 }

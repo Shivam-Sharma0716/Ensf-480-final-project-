@@ -1,2 +1,4 @@
 package flightres;
-public record Route(int routeId, String origin, String destination) {}
+
+public record Route(int routeId, String origin, String destination) {
+}
