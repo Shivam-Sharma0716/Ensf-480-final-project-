@@ -36,11 +36,12 @@ java -cp "out;lib/*" flightres.AppContext
 
 The SQLite database is created automatically on first startup.
 
-## Development Accounts
+## Demo Accounts
 
 Inital accounts are as follows:
 
 | Role | Username | Password |
+| --- | --- | --- |
 | Administrator | admin | demo1234 |
 | Flight Agent | agent | demo1234 |
 | Customer | customer | demo1234 |
