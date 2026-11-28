@@ -10,23 +10,27 @@ public final class AppContext {
     private static Connection conn;
     private static FlightDAO flightDAO;
     private static UserDAO userDAO;
-    private static BookingController bookingController;
+    private static BookingStore bookingStore;
 
     public static synchronized void init() {
         try {
             conn = DriverManager.getConnection("jdbc:sqlite:flights.db");
+            bookingStore = new BookingStore(conn);
+            bookingStore.initialize();
         } catch (SQLException e) {
             throw new RuntimeException("Cannot open flights.db", e);
         }
         // TEMPORARY stubs — replace when M3 delivers real DAOs:
         flightDAO = criteria -> List.of();
         userDAO   = (u, r) -> null;
-        bookingController = new BookingController();
+
     }
 
     public static FlightDAO flightDAO() { return flightDAO; }
     public static UserDAO userDAO() { return userDAO; }
-    public static BookingController bookingController() { return bookingController; }
+    public static BookingController bookingsFor(String username, String role) {
+        return new BookingController(bookingStore, username, role, flightDAO, userDAO);
+    }
     public static Connection conn() { return conn; }
 
     public static void main(String[] args) {

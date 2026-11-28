@@ -19,7 +19,7 @@ public class SearchResultsView extends JFrame {
         this.controller = controller;
         this.bookingController = bookingController;
 
-        String[] cols = {"Flight #", "Airline", "Origin", "Destination",
+        String[] cols = {"ID", "Flight #", "Airline", "Origin", "Destination",
                          "Departure", "Arrival", "Duration", "Price", "Seats"};
         model = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
@@ -56,7 +56,7 @@ public class SearchResultsView extends JFrame {
         long mins = f.getDuration().toMinutes();
         String dur = String.format("%dh %02dm", mins / 60, mins % 60);
         model.addRow(new Object[]{
-            f.getFlightNumber(), f.getAirline(), f.getOrigin(), f.getDestination(),
+            f.getFlightId(), f.getFlightNumber(), f.getAirline(), f.getOrigin(), f.getDestination(),
             f.getDepartureTime().toString().replace('T', ' '),
             f.getArrivalTime().toString().replace('T', ' '),
             dur, String.format("%.2f", f.getPrice()), f.getAvailableSeats()

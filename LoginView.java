@@ -82,7 +82,8 @@ public class LoginView extends JFrame {
         dispose();
         String dash = controller.dashboardFor(authenticated);
         if ("MAIN".equals(dash)) {
-            new MainDashboardView(authenticated, controller).displayDashboard(authenticated.getRole());
+            new MainDashboardView(authenticated, controller, AppContext.flightDAO(),
+                AppContext.bookingsFor(user.trim(), authenticated.getRole())).displayDashboard(authenticated.getRole());
         } else if ("ADMIN".equals(dash)) {
             JOptionPane.showMessageDialog(null,
                 "Admin dashboard is owned by Member 3 — plug in AdminDashboardView here.");

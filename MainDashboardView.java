@@ -9,10 +9,6 @@ public class MainDashboardView extends JFrame {
     private final FlightDAO flightDAO;
     private final BookingController bookingController;
 
-    public MainDashboardView(User currentUser, LoginController loginController) {
-        this(currentUser, loginController, AppContext.flightDAO(), AppContext.bookingController());
-    }
-
     public MainDashboardView(User currentUser, LoginController loginController,
                              FlightDAO flightDAO, BookingController bookingController) {
         super("Flight Reservation System — Dashboard");
@@ -64,11 +60,11 @@ public class MainDashboardView extends JFrame {
     }
 
     private void navigateToBookingHistory() {
-        JOptionPane.showMessageDialog(this,
-            "Booking history screen is owned by Member 2 — plug in BookingHistoryView here.");
+        bookingController.history();
     }
 
     private void logout() {
+        bookingController.closeSession();
         dispose();
         new LoginView(loginController).displayRoleSelection();
     }
