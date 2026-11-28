@@ -50,8 +50,3 @@ already exist:
 | Flight Agent | agent | demo1234 |
 | Customer | customer | demo1234 |
 
-## TODO
-
-BookingController is currently a temporary placeholder.
-Member 2 will replace it with the booking implementation.
-Booking history and payment functionality still require integration.
