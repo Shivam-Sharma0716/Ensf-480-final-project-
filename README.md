@@ -2,6 +2,15 @@
 
 Stand-alone Java Swing application with a local SQLite database, built in three layers.
 
+## Team responsibilities
+
+| Member | Area |
+| --- | --- |
+| Member 1 | Customer & Search: role selection / login, flight search and details |
+| Member 2 | Booking & Payment: make, change and cancel reservations, simulated payment |
+| Member 3 | Admin, Flight Management & Persistence: SQLite database, DAOs, admin CRUD |
+| Member 4 | Integration, Patterns & Quality: three-layer packaging, design patterns, Monthly Promotion News, class / use-case diagrams, packaging |
+
 ## Project structure
 
 ```
@@ -13,14 +22,30 @@ src/flightres/
   data/                          Data layer          — database manager and DAOs (SQLite)
 database/schema.sql              database schema (also packaged inside the JAR)
 lib/                             SQLite JDBC driver and its logging dependency
-design/                          UML diagrams (.drawio editable + .png) — see design/uml/
+design/                          UML diagrams, all made in draw.io (see "Design documents" below)
 build.sh                         builds the JAR, the source zip and the submission zip
 ```
 
 Dependencies only point downward: presentation → control → data, and every layer → entity.
 No view uses a DAO; views obtain controllers from `AppContext`.
 
-## Run the submitted JAR
+## Design documents
+
+All diagrams are draw.io files (open in draw.io / diagrams.net) with PNG exports next to them.
+
+| File | Contents |
+| --- | --- |
+| `design/uml/UseCaseDiagram.drawio` / `.png` | System use-case diagram (all actors and use cases) |
+| `design/uml/ClassDiagram.drawio` | Page 1: class diagram overview (stereotypes, relationships, multiplicities); pages 2-6: every class with attributes and operations, alphabetical |
+| `design/uml/ClassDiagram_1_Overview.png` … `ClassDiagram_6_….png` | PNG export of each class-diagram page |
+| `design/uml/PackageDiagram.drawio` / `.png` | Package diagram: three layers, their classes and dependencies |
+| `design/booking and payment.drawio` | Booking and payment activity, sequence and state transition diagrams |
+
+The class and package diagrams were generated from the compiled source, so they match the implementation.
+
+## Run the JAR
+
+The JAR is built by `build.sh` (below) and is included in the submission zip.
 
 ```sh
 java -jar submission/FlightReservationSystem.jar
